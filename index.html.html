@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le présent simple</title>
+<style>
+:root{--bg:#f1f6fa;--ink:#12263a;--ac:#0b6e69;--be:#1d5fd1;--vb:#b45309;--su:#15803d;--ax:#7c3aed;--ok:#146c2e;--ko:#b3261e;--line:#b9cada}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:20px/1.5 Verdana,"Segoe UI",sans-serif}
+main{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:1.6rem;margin:.3em 0}
+.card{background:#fff;border:2px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
+button{font:inherit;min-height:52px;padding:8px 18px;border-radius:12px;border:2px solid var(--ac);background:#fff;color:var(--ac);cursor:pointer;margin:4px 4px 4px 0}
+button.p{background:var(--ac);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible{outline:4px solid #f5a524;outline-offset:2px}
+.opt{display:block;width:100%;text-align:left}
+.sent{font-size:1.5rem;font-weight:700}
+.bar{height:14px;background:#d8e3ec;border-radius:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ac)}
+input[type=text]{font:inherit;width:100%;padding:12px;border:2px solid var(--ink);border-radius:10px;margin-bottom:6px}
+.tile{border-color:var(--ink);color:var(--ink)}
+.tile.on{background:#e3f1ef}
+.pl{min-height:64px;border:2px dashed var(--line);border-radius:10px;padding:4px;margin:8px 0}
+.fb{border-left:8px solid;padding:8px 12px;margin-top:10px;border-radius:6px}
+.good{border-color:var(--ok);background:#e6f4ea}
+.bad{border-color:var(--ko);background:#fdecea}
+.cult{background:#eef4ff;border:2px solid var(--be);border-radius:10px;padding:8px 12px;margin:8px 0}
+.fr{font-size:.8rem}
+.box{display:inline-block;min-width:70px;padding:4px 10px;margin:4px;border:3px solid;border-radius:8px;text-align:center}
+.box small{display:block;font-size:.65rem;font-weight:700}
+.su{background:#dcfce7;border-color:var(--su)}.be{background:#dbe8ff;border-color:var(--be)}
+.vb{background:#ffedd5;border-color:var(--vb)}.ax{background:#ede4ff;border-color:var(--ax)}.co{background:#e8eef3;border-color:#4a5d6e}
+table{border-collapse:collapse;width:100%;font-size:.85rem;margin:8px 0}
+td,th{border:2px solid var(--line);padding:4px 8px;text-align:left}
+.hist{display:flex;align-items:flex-end;gap:6px;height:60px}.hist i{width:18px;background:var(--ac);border-radius:4px 4px 0 0}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<noscript>Active JavaScript pour utiliser ce site.</noscript>
+<script>
+/* ================= BANQUE DE QUESTIONS (à compléter ici) =================
+   Chaque ligne = UNE phrase affirmative. Le site fabrique tout seul les
+   formes négative et interrogative, les explications et les QCM.
+   Verbe be   : [sujet, complément, traduction, clé culturelle (facultatif)]
+   Autres     : [sujet, verbe de base, verbe à la 3e pers., reste de la phrase (avec point), traduction, clé culturelle]
+   Sujets au pluriel (I, You, We, They, My parents…) : ajoute-les dans NP ci-dessous. */
+const BE=[
+["She","tall","Elle est grande."],["Harry","11 years old","Harry a 11 ans."],["Hermione","clever","Hermione est intelligente."],
+["Ron","funny","Ron est drôle."],["Neville","shy","Neville est timide."],["My brother","in the kitchen","Mon frère est dans la cuisine."],
+["They","from Canada","Ils sont du Canada.","ca"],["You","late for school","Tu es en retard à l’école."],["We","happy today","Nous sommes contents aujourd’hui."],
+["Emma","from London","Emma vient de Londres.","lon"],["My cat","lazy","Mon chat est paresseux."],["Luna","kind","Luna est gentille."],
+["I","hungry","J’ai faim."],["My parents","at work","Mes parents sont au travail."],["Tom","a good swimmer","Tom est un bon nageur."],
+["Priya","from New Delhi","Priya vient de New Delhi.","delhi"],["The students","in the classroom","Les élèves sont dans la classe."],
+["Anna","brave","Anna est courageuse."],["He","12 years old","Il a 12 ans."],["Kofi","from Accra","Kofi vient d’Accra.","accra"],
+["The pancakes","hot","Les pancakes sont chauds."],["Our teacher","friendly","Notre professeur est sympathique."],
+["Ghana","in the Commonwealth","Le Ghana est dans le Commonwealth.","cw"]];
+const VB=[
+["Emma","live","lives","in London.","Emma habite à Londres.","lon"],["He","like","likes","pizza.","Il aime la pizza."],
+["I","play","plays","video games after school.","Je joue aux jeux vidéo après l’école."],["She","have","has","a brown dog.","Elle a un chien marron."],
+["Harry","play","plays","Quidditch with his friends.","Harry joue au Quidditch avec ses amis."],["We","go","goes","to school by bus.","Nous allons à l’école en bus."],
+["Hermione","read","reads","books every evening.","Hermione lit des livres chaque soir."],["They","eat","eats","fish and chips on Friday.","Ils mangent du fish and chips le vendredi.","fish"],
+["My dad","watch","watches","TV in the evening.","Mon père regarde la télé le soir."],["You","speak","speaks","English very well.","Tu parles très bien anglais."],
+["Ron","love","loves","chocolate cake.","Ron adore le gâteau au chocolat."],["My sister","study","studies","French and maths.","Ma sœur étudie le français et les maths."],
+["I","get up","gets up","at seven o’clock.","Je me lève à sept heures."],["He","drink","drinks","tea with milk.","Il boit du thé avec du lait.","tea"],
+["Luna","draw","draws","pictures of animals.","Luna dessine des animaux."],["The kids","walk","walks","to the park on Saturday.","Les enfants vont au parc à pied le samedi."],
+["My mum","work","works","in a hospital.","Ma mère travaille dans un hôpital."],["Kofi","like","likes","football.","Kofi aime le football."],
+["Priya","love","loves","Bollywood films.","Priya adore les films de Bollywood.","bolly"],["I","hate","hates","homework.","Je déteste les devoirs."],
+["She","wear","wears","glasses.","Elle porte des lunettes."],["We","enjoy","enjoys","music lessons.","Nous aimons les cours de musique."],
+["Neville","need","needs","help with maths.","Neville a besoin d’aide en maths."],["My friends","listen","listens","to music on the bus.","Mes amis écoutent de la musique dans le bus."],
+["Tom","do","does","his homework after dinner.","Tom fait ses devoirs après le dîner."],["My cousin","live","lives","in Sydney.","Mon cousin habite à Sydney.","syd"],
+["Anna","come","comes","from Dublin.","Anna vient de Dublin.","dub"],["They","help","helps","their mum at home.","Ils aident leur mère à la maison."],
+["He","see","sees","his grandparents on Sunday.","Il voit ses grands-parents le dimanche."],["She","want","wants","a new bike.","Elle veut un nouveau vélo."],
+["You","spend time with","spends time with","your friends at the weekend.","Tu passes du temps avec tes amis le week-end."],
+["Our teacher","speak","speaks","two languages.","Notre professeur parle deux langues."],["Hermione","dislike","dislikes","cold weather.","Hermione déteste le temps froid."],
+["The students","study","studies","English on Monday.","Les élèves étudient l’anglais le lundi."]];
+/* Petits « ? » culturels : clé → [anglais, français] (écrits au présent simple) */
+const CU={
+lon:["London is the capital of the United Kingdom. It has a famous clock tower called Big Ben. Many people visit it every year.","Londres est la capitale du Royaume-Uni. On y trouve une célèbre tour de l’horloge appelée Big Ben. Beaucoup de gens la visitent chaque année."],
+ca:["Canada is a big country. Ottawa is the capital. People speak English and French there.","Le Canada est un grand pays. Ottawa est la capitale. On y parle anglais et français."],
+delhi:["New Delhi is the capital of India. English is one of the official languages there. Many people love cricket.","New Delhi est la capitale de l’Inde. L’anglais y est l’une des langues officielles. Beaucoup de gens adorent le cricket."],
+accra:["Accra is the capital of Ghana. It is a big city by the sea. People speak English there.","Accra est la capitale du Ghana. C’est une grande ville au bord de la mer. On y parle anglais."],
+fish:["Fish and chips is a famous dish in the United Kingdom. People eat it with salt and vinegar. Many people buy it in a shop.","Le fish and chips est un plat célèbre au Royaume-Uni. On le mange avec du sel et du vinaigre. Beaucoup de gens l’achètent dans une boutique."],
+tea:["Many British people drink tea. They often add a little milk. They drink it at breakfast or in the afternoon.","Beaucoup de Britanniques boivent du thé. Ils ajoutent souvent un peu de lait. Ils en boivent au petit-déjeuner ou l’après-midi."],
+bolly:["Bollywood is the Indian film industry. It is in Mumbai. Its films often have songs and dance.","Bollywood est l’industrie du cinéma indien. Elle est à Mumbai. Ses films ont souvent des chansons et des danses."],
+syd:["Sydney is a big city in Australia. It has a famous Opera House. The capital of Australia is Canberra.","Sydney est une grande ville d’Australie. Elle a un célèbre opéra. La capitale de l’Australie est Canberra."],
+dub:["Dublin is the capital of Ireland. It is a lively city. People speak English and Irish there.","Dublin est la capitale de l’Irlande. C’est une ville animée. On y parle anglais et irlandais."],
+cw:["The Commonwealth is a group of about 50 countries. Many of them were once part of the British Empire. They work together and often speak English.","Le Commonwealth est un groupe d’environ 50 pays. Beaucoup d’entre eux faisaient partie de l’Empire britannique. Ils travaillent ensemble et parlent souvent anglais."]};
+
+/* ================= OUTILS ================= */
+const NP=/^(I|You|We|They|My parents|My friends|The students|The pancakes|The kids)$/; // sujets « pluriels » (pas de s)
+const PR=["I","You","He","She","We","They","It"];
+const BEI=BE.map((x,i)=>({id:"b"+i,t:"b",s:x[0],c:x[1],fr:x[2],cu:x[3]}));
+const VBI=VB.map((x,i)=>({id:"v"+i,t:"v",s:x[0],b:x[1],th:x[2],r:x[3],fr:x[4],cu:x[5]}));
+const ITEMS=[...BEI,...VBI];
+// Traductions françaises des formes négative (FN) et interrogative (FI), dans le même ordre que BE puis VB ci-dessus.
+// L’élève voit toujours le français de la forme demandée : il doit produire l’anglais lui-même.
+const FN=["Elle n’est pas grande.", "Harry n’a pas 11 ans.", "Hermione n’est pas intelligente.", "Ron n’est pas drôle.", "Neville n’est pas timide.", "Mon frère n’est pas dans la cuisine.", "Ils ne sont pas du Canada.", "Tu n’es pas en retard à l’école.", "Nous ne sommes pas contents aujourd’hui.", "Emma ne vient pas de Londres.", "Mon chat n’est pas paresseux.", "Luna n’est pas gentille.", "Je n’ai pas faim.", "Mes parents ne sont pas au travail.", "Tom n’est pas un bon nageur.", "Priya ne vient pas de New Delhi.", "Les élèves ne sont pas dans la classe.", "Anna n’est pas courageuse.", "Il n’a pas 12 ans.", "Kofi ne vient pas d’Accra.", "Les pancakes ne sont pas chauds.", "Notre professeur n’est pas sympathique.", "Le Ghana n’est pas dans le Commonwealth.", "Emma n’habite pas à Londres.", "Il n’aime pas la pizza.", "Je ne joue pas aux jeux vidéo après l’école.", "Elle n’a pas de chien marron.", "Harry ne joue pas au Quidditch avec ses amis.", "Nous n’allons pas à l’école en bus.", "Hermione ne lit pas de livres chaque soir.", "Ils ne mangent pas de fish and chips le vendredi.", "Mon père ne regarde pas la télé le soir.", "Tu ne parles pas très bien anglais.", "Ron n’adore pas le gâteau au chocolat.", "Ma sœur n’étudie pas le français et les maths.", "Je ne me lève pas à sept heures.", "Il ne boit pas de thé avec du lait.", "Luna ne dessine pas d’animaux.", "Les enfants ne vont pas au parc à pied le samedi.", "Ma mère ne travaille pas dans un hôpital.", "Kofi n’aime pas le football.", "Priya n’adore pas les films de Bollywood.", "Je ne déteste pas les devoirs.", "Elle ne porte pas de lunettes.", "Nous n’aimons pas les cours de musique.", "Neville n’a pas besoin d’aide en maths.", "Mes amis n’écoutent pas de musique dans le bus.", "Tom ne fait pas ses devoirs après le dîner.", "Mon cousin n’habite pas à Sydney.", "Anna ne vient pas de Dublin.", "Ils n’aident pas leur mère à la maison.", "Il ne voit pas ses grands-parents le dimanche.", "Elle ne veut pas de nouveau vélo.", "Tu ne passes pas de temps avec tes amis le week-end.", "Notre professeur ne parle pas deux langues.", "Hermione ne déteste pas le temps froid.", "Les élèves n’étudient pas l’anglais le lundi."];
+const FI=["Est-ce qu’elle est grande ?", "Est-ce que Harry a 11 ans ?", "Est-ce qu’Hermione est intelligente ?", "Est-ce que Ron est drôle ?", "Est-ce que Neville est timide ?", "Est-ce que mon frère est dans la cuisine ?", "Est-ce qu’ils sont du Canada ?", "Est-ce que tu es en retard à l’école ?", "Est-ce que nous sommes contents aujourd’hui ?", "Est-ce qu’Emma vient de Londres ?", "Est-ce que mon chat est paresseux ?", "Est-ce que Luna est gentille ?", "Est-ce que j’ai faim ?", "Est-ce que mes parents sont au travail ?", "Est-ce que Tom est un bon nageur ?", "Est-ce que Priya vient de New Delhi ?", "Est-ce que les élèves sont dans la classe ?", "Est-ce qu’Anna est courageuse ?", "Est-ce qu’il a 12 ans ?", "Est-ce que Kofi vient d’Accra ?", "Est-ce que les pancakes sont chauds ?", "Est-ce que notre professeur est sympathique ?", "Est-ce que le Ghana est dans le Commonwealth ?", "Est-ce qu’Emma habite à Londres ?", "Est-ce qu’il aime la pizza ?", "Est-ce que je joue aux jeux vidéo après l’école ?", "Est-ce qu’elle a un chien marron ?", "Est-ce que Harry joue au Quidditch avec ses amis ?", "Est-ce que nous allons à l’école en bus ?", "Est-ce qu’Hermione lit des livres chaque soir ?", "Est-ce qu’ils mangent du fish and chips le vendredi ?", "Est-ce que mon père regarde la télé le soir ?", "Est-ce que tu parles très bien anglais ?", "Est-ce que Ron adore le gâteau au chocolat ?", "Est-ce que ma sœur étudie le français et les maths ?", "Est-ce que je me lève à sept heures ?", "Est-ce qu’il boit du thé avec du lait ?", "Est-ce que Luna dessine des animaux ?", "Est-ce que les enfants vont au parc à pied le samedi ?", "Est-ce que ma mère travaille dans un hôpital ?", "Est-ce que Kofi aime le football ?", "Est-ce que Priya adore les films de Bollywood ?", "Est-ce que je déteste les devoirs ?", "Est-ce qu’elle porte des lunettes ?", "Est-ce que nous aimons les cours de musique ?", "Est-ce que Neville a besoin d’aide en maths ?", "Est-ce que mes amis écoutent de la musique dans le bus ?", "Est-ce que Tom fait ses devoirs après le dîner ?", "Est-ce que mon cousin habite à Sydney ?", "Est-ce qu’Anna vient de Dublin ?", "Est-ce qu’ils aident leur mère à la maison ?", "Est-ce qu’il voit ses grands-parents le dimanche ?", "Est-ce qu’elle veut un nouveau vélo ?", "Est-ce que tu passes du temps avec tes amis le week-end ?", "Est-ce que notre professeur parle deux langues ?", "Est-ce qu’Hermione déteste le temps froid ?", "Est-ce que les élèves étudient l’anglais le lundi ?"];
+ITEMS.forEach((x,i)=>{x.fn=FN[i];x.fi=FI[i]});
+const frOf=(it,f)=>f==="a"?it.fr:f==="n"?it.fn:it.fi;
+const $=s=>document.querySelector(s);
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const low=s=>PR.includes(s)?(s==="I"?s:s.toLowerCase()):(/^(My|The|Our) /.test(s)?s[0].toLowerCase()+s.slice(1):s);
+const beF=s=>s==="I"?"am":NP.test(s)?"are":"is";
+// normalisation : accepte isn’t / is not, majuscules, ponctuation…
+const EX=[[/\bisn't\b/g,"is not"],[/\baren't\b/g,"are not"],[/\bdoesn't\b/g,"does not"],[/\bdon't\b/g,"do not"],[/\bi'm\b/g,"i am"],[/\b(he|she|it)'s\b/g,"$1 is"],[/\b(we|you|they)'re\b/g,"$1 are"]];
+const norm=s=>{s=s.toLowerCase().replace(/[’‘]/g,"'").replace(/[.?!]/g,"").replace(/\s+/g," ").trim();EX.forEach(([r,t])=>s=s.replace(r,t));return s};
+
+// Fabrique la phrase à partir de l’item : f = a (affirmative), n (négative), i (interrogative)
+function build(it,f){const s=it.s,np=NP.test(s),L=low(s);
+ if(it.t==="b"){const b=beF(s),c=it.c;
+  if(f==="a")return `${s} ${b} ${c}.`;
+  if(f==="n")return s==="I"?`I am not ${c}.`:`${s} ${np?"aren’t":"isn’t"} ${c}.`;
+  return `${cap(b)} ${L} ${c}?`}
+ const x=np?it.b:it.th,aux=np?"do":"does",r=it.r.replace(/\.$/,"");
+ if(f==="a")return `${s} ${x} ${it.r}`;
+ if(f==="n")return `${s} ${aux}n’t ${it.b} ${r}.`;
+ return `${cap(aux)} ${L} ${it.b} ${r}?`}
+// Mauvaises réponses typiques pour les QCM
+function wrongs(it,f){const s=it.s,np=NP.test(s),L=low(s),b=beF(s);
+ if(it.t==="b"){const bb=np||s==="I"?"is":"are",c=it.c,a=np?"don’t":"doesn’t",A=np?"Do":"Does";
+  return f==="a"?[`${s} ${c}.`,`${s} ${bb} ${c}.`]:f==="n"?[`${s} ${a} ${b} ${c}.`,`${s} not ${b} ${c}.`]:[`${A} ${L} ${b} ${c}?`,`${cap(b)} ${c} ${L}?`]}
+ const r=it.r.replace(/\.$/,""),y=np?it.th:it.b,aux=np?"do":"does",bad=np?"does":"do";
+ return f==="a"?[`${s} ${y} ${it.r}`,`${s} ${b} ${it.b} ${it.r}`]:f==="n"?[`${s} ${bad}n’t ${it.b} ${r}.`,`${s} ${aux}n’t ${it.th} ${r}.`]:[`${cap(bad)} ${L} ${it.b} ${r}?`,`${cap(aux)} ${L} ${it.th} ${r}?`]}
+// Cases colorées du tableau d’ordre des mots
+// Texte à trous : renvoie [phrase avec ____, mot(s) attendu(s)]
+function gap(it,f){const tg=build(it,f),s=it.s,np=NP.test(s),b=beF(s),aux=np?"do":"does";
+ const a=it.t==="b"?(f==="a"?b:f==="n"?(s==="I"?"am not":np?"aren’t":"isn’t"):cap(b)):(f==="a"?(np?it.b:it.th):f==="n"?aux+"n’t "+it.b:cap(aux));
+ let m=tg.replace(a,"____");if(f==="a")m=m.replace("____",`____ (${it.t==="b"?"be":it.b})`);return[m,a]}
+// Mots « pièges » ajoutés au remettre-en-ordre : mauvaises formes tirées des erreurs typiques
+function dis(it,f){const T=build(it,f).split(" ").map(norm),out=[];
+ wrongs(it,f).join(" ").split(" ").forEach(w=>{const n=norm(w);if(n&&!T.includes(n)&&!out.some(o=>norm(o)===n))out.push(w.replace(/[.?]$/,""))});
+ return shuf(out).slice(0,2)}
+function parts(it,f){const s=it.s,L=low(s),np=NP.test(s);
+ if(it.t==="b"){const b=beF(s),c=it.c;
+  return f==="a"?[["su","Sujet",s],["be","be",b],["co","Complément",c+"."]]:f==="n"?[["su","Sujet",s],["be","be + not",s==="I"?"am not":np?"aren’t":"isn’t"],["co","Complément",c+"."]]:[["be","be",cap(b)],["su","Sujet",L],["co","Complément",c+"?"]]}
+ const r=it.r.replace(/\.$/,""),x=np?it.b:it.th,aux=np?"do":"does";
+ return f==="a"?[["su","Sujet",s],["vb","Verbe (+ s si he/she)",x],["co","Complément",it.r]]:f==="n"?[["su","Sujet",s],["ax","don’t / doesn’t",aux+"n’t"],["vb","Verbe (sans s)",it.b],["co","Complément",r+"."]]:[["ax","Do / Does",cap(aux)],["su","Sujet",L],["vb","Verbe (sans s)",it.b],["co","Complément",r+"?"]]}
+
+/* ================= ERREURS PRÉVISIBLES ================= */
+// clé : [indice, explication, astuce, exemples]
+const EXP={
+beDo:["Regarde bien le verbe be : a-t-il besoin de do ou does ?","Avec be, on n’utilise jamais do/does ni don’t/doesn’t. Question : on inverse be et le sujet. Négation : on ajoute not après be.","Be travaille seul : pas de do, pas de does !","Are you happy? · He isn’t shy."],
+beMiss:["Il manque un verbe dans ta phrase.","Il faut be (am/is/are) devant un adjectif, un âge ou un lieu. Pour l’âge : « I am 12 », jamais « I have 12 ».","Adjectif, âge, lieu → be !","She is tall. · I am 12."],
+noS:["Pense au sujet : he, she ou un prénom ?","À la 3e personne du singulier (he, she, it, un prénom), le verbe prend un s à l’affirmative : he likes. Attention : go → goes, watch → watches, study → studies.","he / she / it → le verbe prend un S !","She likes pizza. · He plays football."],
+have:["Attention au verbe have.","Avec he, she, it ou un prénom, have devient has (jamais « he have »).","he / she → has !","He has a dog."],
+sWrong:["Regarde le sujet : I, you, we, they ?","Le s du verbe existe seulement avec he, she, it. Avec I, you, we, they, le verbe reste à la forme de base.","I, you, we, they → pas de s !","I like pizza. · They play football."],
+noAux:["Il manque un petit mot avant le verbe.","Avec les autres verbes, on utilise do/does pour poser une question et don’t/doesn’t pour nier.","Question → Do/Does ; négation → don’t/doesn’t !","Does she like pizza? · She doesn’t like pizza."],
+auxWrong:["Does ou do ? Regarde le sujet.","Does va avec he, she, it et les prénoms. Do va avec I, you, we, they.","he / she → does ; I / you / we / they → do.","Does he play? · Do they play?"],
+doesS:["Après does / doesn’t, regarde le verbe : a-t-il un s ?","Après do/does et don’t/doesn’t, le verbe reste sans s : le s est déjà dans does.","Does porte le S, le verbe reste léger !","Does he like pizza? · He doesn’t like pizza."],
+confus:["Ce verbe a-t-il vraiment besoin de be ?","Be s’utilise devant un adjectif, un âge ou un lieu. Avec un verbe d’action (like, play…), on n’ajoute pas be.","Verbe d’action → pas de be !","I like pizza (pas « I am like pizza »)."],
+order:["Vérifie l’ordre des mots et les petits mots (not, do, does).","Affirmative : sujet + verbe. Négative : sujet + don’t/doesn’t + verbe (ou isn’t/aren’t avec be). Question : Do/Does + sujet + verbe (ou Is/Are + sujet).","Sujet, verbe, complément : dans l’ordre !","Does she like pizza? · Is she tall?"]};
+const TAB=`<table><tr><th></th><th>Avec be</th><th>Autres verbes</th></tr><tr><td>Affirmative</td><td>She is tall.</td><td>She likes pizza.</td></tr><tr><td>Négative</td><td>She isn’t tall.</td><td>She doesn’t like pizza.</td></tr><tr><td>Interrogative</td><td>Is she tall?</td><td>Does she like pizza?</td></tr></table>`;
+function diag(it,f,ans){const a=norm(ans);
+ if(it.t==="b"){if(/\b(do|does)\b/.test(a))return"beDo";return/\b(am|is|are)\b/.test(a)?"order":"beMiss"}
+ if(/\b(am|is|are)\b/.test(a))return"confus";
+ const np=NP.test(it.s),th=new RegExp("\\b"+it.th+"\\b").test(a);
+ if(f==="a")return np?(th?"sWrong":"order"):(th?"order":it.b==="have"?"have":"noS");
+ if(!/\b(do|does)\b/.test(a))return"noAux";
+ if(!new RegExp("\\b"+(np?"do":"does")+"\\b").test(a))return"auxWrong";
+ return th?"doesS":"order"}
+
+/* ================= DONNÉES SUR L’APPAREIL ================= */
+let ST={};try{ST=JSON.parse(localStorage.getItem("ps5e")||"{}")}catch(e){}
+Object.assign(ST,{sc:ST.sc||{},rev:ST.rev||[],n:ST.n||0,aide:ST.aide||0,hist:ST.hist||[],badges:ST.badges||[],seen:ST.seen||[]});
+const save=()=>{try{localStorage.setItem("ps5e",JSON.stringify(ST))}catch(e){}};
+
+/* ================= PARCOURS ================= */
+const CATS={};
+[["be","b","Le verbe be"],["v","v","Les autres verbes"]].forEach(([k,t,n])=>[["a","affirmative"],["n","négative"],["i","interrogative"],["m","mélangée"]].forEach(([f,fn])=>CATS[k+"-"+f]={n:n+" · "+fn,t:[t],f:f==="m"?["a","n","i"]:[f]}));
+CATS["c-a"]={n:"Be ou autre verbe ? (affirmative)",t:["b","v"],f:["a"]};
+CATS.all={n:"Tout mélangé",t:["b","v"],f:["a","n","i"]};
+let SE=null,LV=1;
+const kindFor=(lv,i)=>lv===1?"q":lv===2?"r":(i%2?"f":"g"); // q = QCM, r = ordre des mots, g = écrire le mot manquant, f = traduire toute la phrase
+
+function home(){
+ const rows=Object.keys(CATS).map(k=>{const s=ST.sc[k];return `<button class="opt" onclick="go('${k}')">${CATS[k].n}${s?` — ${Math.round(100*s[0]/s[1])} %`:""}</button>`}).join("");
+ const due=ST.rev.filter(r=>r.d<=ST.n).length;
+ app.innerHTML=`<h1>Le présent simple</h1><p>Fais le test de départ, puis choisis un parcours.</p>
+ <div class="card"><button class="p" onclick="startTest()">Test de départ (10 questions)</button><button onclick="startRev()" ${due?"":"disabled"}>Révision (${due})</button><button onclick="proj()">Mode vidéoprojecteur</button></div>
+ <div class="card"><b>Niveau :</b> ${[1,2,3].map(l=>`<button class="${LV===l?"p":""}" onclick="LV=${l};home()">${l}</button>`).join("")}<div class="fr">1 = choisir la bonne traduction · 2 = remettre les mots dans l’ordre · 3 = écrire (sans proposition)</div></div>
+ <div class="card"><b>Parcours</b>${rows}</div>
+ ${ST.hist.length?`<div class="card"><b>Mes dernières séries</b><div class="hist">${ST.hist.map(h=>`<i title="${h.p} %" style="height:${h.p*.5+4}px"></i>`).join("")}</div></div>`:""}
+ ${ST.badges.length?`<div class="card"><b>Mes badges</b><p>${ST.badges.map(b=>"🏅 "+b).join("<br>")}</p></div>`:""}
+ <div class="card"><button onclick="resume()">Résumé pour ma prof</button><div id="code"></div></div>`}
+function resume(){const w=Object.entries(ST.sc).filter(([k,v])=>v[1]&&v[0]/v[1]<.6).map(e=>e[0]);
+ $("#code").innerHTML=`<textarea readonly rows="4" style="width:100%;font:15px monospace">Séries : ${ST.n} | Aides traduction : ${ST.aide}\nScores : ${Object.entries(ST.sc).map(([k,v])=>k+" "+v[0]+"/"+v[1]).join(", ")||"aucun"}\nPoints faibles : ${w.join(", ")||"aucun"}</textarea>`}
+
+function go(k){if(k==="rev")return startRev();
+ const C=CATS[k],L=C.t.map(t=>shuf(ITEMS.filter(x=>x.t===t)).sort((a,b)=>ST.seen.includes(a.id)-ST.seen.includes(b.id))),qs=[];
+ for(let i=0;qs.length<8&&i<60;i++){const it=L[i%L.length][Math.floor(i/L.length)];if(it)qs.push({it,f:rnd(C.f),k:kindFor(LV,qs.length)})}
+ ST.seen=ST.seen.concat(qs.map(q=>q.it.id)).slice(-30);
+ SE={k,lv:LV,qs,i:0,sc:0,P:{}};show()}
+function startTest(){const B=shuf(BEI),V=shuf(VBI),qs=[];
+ for(let i=0;i<10;i++)qs.push({it:(i%2?V:B)[i>>1],f:["a","n","i"][i%3],k:i<5?"q":"r"});
+ SE={k:"test",lv:1,lvl:1,bs:0,qs,i:0,sc:0,test:true,P:{}};show()}
+function startRev(){const qs=ST.rev.filter(r=>r.d<=ST.n).slice(0,8).map(r=>{const[id,f]=r.k.split("|");return{it:ITEMS.find(x=>x.id===id),f,k:"r"}});
+ if(!qs.length)return home();SE={k:"rev",lv:2,qs,i:0,sc:0,P:{}};show()}
+
+function show(){const S=SE,q=S.qs[S.i];if(S.test)q.k=kindFor(S.lvl,S.i); // test adaptatif : le type de question dépend du niveau atteint
+ const it=q.it,tg=build(it,q.f);Object.assign(S,{tg,ck:q.k==="g"?gap(it,q.f)[1]:tg,try:0,done:false,pl:[],last:null});
+ const base="« "+frOf(it,q.f)+" »"+(q.k==="g"?`<br><span lang="en">${gap(it,q.f)[0]}</span>`:"");
+ const ins="";
+ let ans;
+ if(q.k==="q"){S.opts=shuf([tg,...shuf(wrongs(it,q.f))]);ans=S.opts.map((o,n)=>`<button class="opt" id="o${n}" onclick="pickQ(${n})">${o}</button>`).join("")}
+ else if(q.k!=="r")ans=`<input type="text" id="inp" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Ta réponse" onkeydown="if(event.key==='Enter')sendT()"><button class="p" onclick="sendT()">Valider</button>`;
+ else{S.tiles=shuf(tg.split(" ").concat(dis(it,q.f)));ans=`<div id="pl" class="pl"></div><div id="tl"></div><button class="p" onclick="sendR()">Valider</button><button onclick="S_reset()">Effacer</button>`}
+ app.innerHTML=`<div class="bar"><i style="width:${100*S.i/S.qs.length}%"></i></div><p>${S.test?"Test":S.k==="rev"?"Révision":"Série"} · ${S.i+1}/${S.qs.length} · Score ${S.sc}</p>
+ <div class="card"><p>${ins} ${{q:"Choisis la bonne traduction en anglais.",g:"Complète la phrase anglaise : écris seulement le mot manquant.",f:"Traduis en anglais, sans aide.",r:"Traduis en remettant les mots dans l’ordre (attention : il y a des mots en trop)."}[q.k]}</p>
+ <p class="sent">${base} ${it.cu?`<button onclick="cult('${it.cu}')" aria-label="En savoir plus">?</button>`:""}</p><div id="cu"></div>
+<div id="trr" class="fr"></div>
+ <div>${ans}</div><div id="fb" aria-live="polite"></div></div><button onclick="home()">Quitter</button>`;
+ if(q.k==="r")drawR();else $("#inp").focus()}
+function tr(){ST.aide++;save();$("#trr").textContent=SE.qs[SE.i].it.fr}
+function cult(k){$("#cu").innerHTML=`<div class="cult"><p lang="en">${CU[k][0]}</p><p class="fr">${CU[k][1]}</p><button onclick="say(CU['${k}'][0])">🔊</button><button onclick="$('#cu').innerHTML=''">Fermer</button></div>`}
+function say(t){if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t);u.lang="en-GB";speechSynthesis.cancel();speechSynthesis.speak(u)}
+function pickQ(n){if(SE.done)return;SE.last=n;judge(SE.opts[n])}
+function sendT(){if(!SE.done)judge($("#inp").value)}
+function drawR(){$("#pl").innerHTML=SE.pl.map(n=>`<button class="tile on" onclick="unT(${n})">${SE.tiles[n]}</button>`).join("")||"<span class='fr'>Clique sur les mots.</span>";
+ $("#tl").innerHTML=SE.tiles.map((w,n)=>SE.pl.includes(n)?"":`<button class="tile" onclick="inT(${n})">${w}</button>`).join("")}
+function inT(n){if(!SE.done){SE.pl.push(n);drawR()}}
+function unT(n){if(!SE.done){SE.pl=SE.pl.filter(x=>x!==n);drawR()}}
+function S_reset(){SE.pl=[];drawR()}
+function sendR(){if(!SE.done)judge(SE.pl.map(n=>SE.tiles[n]).join(" "))}
+const nextBtn=()=>`<button class="p" onclick="nx()">${SE.i+1<SE.qs.length?"Suivante":"Voir le résultat"}</button>`;
+
+function judge(ans){const S=SE,q=S.qs[S.i],fb=$("#fb");
+ if(norm(ans)===norm(S.ck)){S.done=true;if(!S.try){S.sc++;S.bs=(S.bs||0)+1}rec(q,!S.try);lock(q);
+  fb.innerHTML=`<div class="fb good"><b>Bravo !</b> <span lang="en">${S.tg}</span> <button onclick="say(SE.tg)">🔊</button></div>${nextBtn()}`;return}
+ const key=diag(q.it,q.f,ans),E=EXP[key];
+ if(!S.try&&!S.test){S.try=1; // 1re erreur : seulement un indice, on peut réessayer
+  fb.innerHTML=`<div class="fb bad">Pas tout à fait. <b>Indice :</b> ${E[0]}<br>Réessaie !</div>`;
+  if(q.k==="r")S_reset();if(q.k==="q")$("#o"+S.last).disabled=true;return}
+ S.done=true;rec(q,false);lock(q);window.PP=parts(q.it,q.f);
+ fb.innerHTML=`<div class="fb bad"><b>La bonne réponse :</b> <span lang="en">${S.tg}</span> <button onclick="say(SE.tg)">🔊</button><p>${E[1]}</p><p>💡 <b>${E[2]}</b></p><p class="fr">Exemples : ${E[3]}</p>${key==="beDo"||key==="confus"?TAB:""}${key==="order"?`<button onclick="ord()">Voir le tableau</button><div id="ot"></div>`:""}</div>${nextBtn()}`}
+function lock(q){if(q.k==="q")document.querySelectorAll(".opt").forEach(b=>b.disabled=true);if(q.k!=="q"&&q.k!=="r")$("#inp").disabled=true}
+function ord(){$("#ot").innerHTML=`<div>${PP.map(p=>`<div class="box ${p[0]}"><small>${p[1]}</small><span class="w">&nbsp;</span></div>`).join("")}</div><button onclick="document.querySelectorAll('.w').forEach((e,n)=>e.textContent=PP[n][2])">Voir un exemple</button><p class="fr">Le s du verbe : seulement à l’affirmative avec he/she. Après do/does : verbe sans s.</p>`}
+// Mémorise les erreurs pour la révision espacée (revient après 1, 2 puis 5 séries)
+function rec(q,first){const S=SE,key=q.it.id+"|"+q.f,k=q.it.t+q.f,r=ST.rev.find(x=>x.k===key);
+ S.P[k]=S.P[k]||[0,0];S.P[k][1]++;if(first)S.P[k][0]++;
+ if(first&&r){r.b++;if(r.b>2)ST.rev=ST.rev.filter(x=>x!==r);else r.d=ST.n+[1,2,5][r.b]}
+ else if(!first){if(r){r.b=0;r.d=ST.n+1}else ST.rev.push({k:key,d:ST.n+1,b:0})}
+ save()}
+// Test adaptatif : blocs de 3 (Q1-3), 4 (Q4-7) et 3 (Q8-10) questions.
+// Au moins 2/3 de réussite → niveau supérieur ; 1/3 ou moins → on redescend ; sinon on reste.
+function adj(){const n=SE.i===3?3:SE.i===7?4:3,r=SE.bs/n;SE.lvl=r>=.66?Math.min(3,SE.lvl+1):r<=.34?Math.max(1,SE.lvl-1):SE.lvl;SE.bs=0}
+function nx(){SE.i++;if(SE.test&&[3,7,10].includes(SE.i))adj();SE.i<SE.qs.length?show():end()}
+const addB=b=>{if(!ST.badges.includes(b))ST.badges.push(b)};
+function end(){const S=SE,N=S.qs.length;ST.n++;
+ if(!S.test){const c=S.k;ST.sc[c]=ST.sc[c]||[0,0];ST.sc[c][0]+=S.sc;ST.sc[c][1]+=N;
+  ST.hist=ST.hist.concat({c,p:Math.round(100*S.sc/N)}).slice(-10);
+  if(S.sc===N)addB("Série sans erreur");const s=ST.sc[c];
+  if(CATS[c]&&s[1]>=16&&s[0]/s[1]>=.8)addB("Catégorie réussie : "+CATS[c].n)}
+ save();
+ let h=`<h1>${S.test?"Ton profil":"Série terminée"}</h1><div class="card"><p class="sent">${S.sc} / ${N}</p>`;
+ if(S.test){const L={a:"affirmative",n:"négative",i:"interrogative"},E=Object.entries(S.P);
+  h+=E.map(([k,v])=>`<p>${v[0]===v[1]?"✅":v[0]?"🟠":"❌"} ${k[0]==="b"?"be":"Autres verbes"} · ${L[k[1]]} : ${v[0]}/${v[1]}</p>`).join("");
+  const w=E.sort((x,y)=>x[1][0]/x[1][1]-y[1][0]/y[1][1])[0][0],ck=(w[0]==="b"?"be":"v")+"-"+w[1];
+  LV=S.lvl;h+=`<p><b>Niveau conseillé :</b> ${S.lvl} (${["","QCM","remettre dans l’ordre","écrire sans aide"][S.lvl]})</p><p><b>À travailler en priorité :</b> ${CATS[ck].n}</p><button class="p" onclick="go('${ck}')">Commencer</button>`}
+ else h+=`<p>${S.sc===N?"Parfait ! 🎉":S.sc>=6?"Très bien !":"Continue, tu progresses !"}</p><button class="p" onclick="go('${S.k}')">Refaire une série</button>`;
+ app.innerHTML=h+`<button onclick="home()">Accueil</button></div>`}
+
+// Mode vidéoprojecteur : une question à la fois, réponse révélée au clic
+function proj(){const it=rnd(ITEMS),f=rnd(["a","n","i"]);window.PQ=build(it,f);
+ app.innerHTML=`<div class="card" style="font-size:2rem;text-align:center"><p>${{a:"Affirmative",n:"Négative",i:"Interrogative"}[f]}</p><p class="sent" style="font-size:2.6rem" lang="en">${f==="a"?it.t==="b"?`${it.s} (be) ${it.c}.`:`${it.s} (${it.b}) ${it.r}`:build(it,"a")}</p><p id="pa" lang="en" style="color:var(--ok);min-height:3em;font-weight:700"></p><button class="p" onclick="$('#pa').textContent=PQ">Réponse</button><button onclick="proj()">Suivante</button><button onclick="home()">Accueil</button></div>`}
+const app=$("#app");home();
+</script>
+</body>
+</html>
